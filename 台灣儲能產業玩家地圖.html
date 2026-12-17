@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣儲能產業玩家地圖</title>
+<meta name="claude:search" content="台灣定置型儲能（BESS）產業玩家名錄，依硬體供應商、EMS 廠商、SI 三類角色分類，只收錄高與中信心的公司。可用分頁、搜尋與篩選瀏覽每家公司的產品、案場、BOM 線索與來源，並附多重角色對照表、市場與法規摘要、合作與競爭判讀。屬於產業地圖、供應鏈名錄、market map 類型的互動頁面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面：頂部產業鏈 + 固定分頁列；名錄為單欄卡片列，卡片內左右兩欄對照「做什麼／跟誰做」 */
+:root{--bg:#f4f6f3;--panel:#fcfdfb;--ink:#14261d;--muted:#5d6f65;--line:#d6ddd6;--accent:#1f7a4d;--accent-soft:#e3f1e8;--mid:#8a5a00;--mid-soft:#fbf0d6;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1713;--panel:#17211c;--ink:#e6efe9;--muted:#9bb0a4;--line:#2b3a32;--accent:#5fcf95;--accent-soft:#1c3327;--mid:#f0c060;--mid-soft:#3a2f14}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1713;--panel:#17211c;--ink:#e6efe9;--muted:#9bb0a4;--line:#2b3a32;--accent:#5fcf95;--accent-soft:#1c3327;--mid:#f0c060;--mid-soft:#3a2f14}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65}
+h1,h2,h3,h4{margin:0;text-wrap:balance;line-height:1.3}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section.tab{padding:28px 0 56px}
+.h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.lede{color:var(--muted);max-width:68ch;margin-bottom:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px 0 18px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em}
+.top h1{font-size:30px;font-weight:900;margin:4px 0 6px}
+.top .sub{color:var(--muted);max-width:70ch}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:18px}
+.chain .node{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
+.chain .node b{display:block;font-size:15px}
+.chain .node span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+.chain button.node{border-color:var(--accent);background:var(--accent-soft)}
+.chain button.node:hover{filter:brightness(.97)}
+.chain .arr{align-self:center;color:var(--accent);font-weight:700}
+.chain .pair{flex:1.3 1 300px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">產業角色</div>
+  <h1>台灣儲能產業玩家地圖</h1>
+  <p class="sub">依「硬體供應商＋EMS 廠商 → SI → 案場／業主 → 維運方」的結構整理台灣定置型儲能玩家。只收錄高與中信心的公司，資料全部來自公開來源，整理時間為 2026 年 12 月。</p>
+  <div class="chain">
+    <div class="pair">
+      <button class="node" data-go="hardware"><b>硬體供應商</b><span>電芯、模組、儲能櫃</span></button>
+      <button class="node" data-go="ems"><b>EMS 廠商</b><span>能源管理軟體，被 SI 選用</span></button>
+    </div>
+    <div class="arr">→</div>
+    <button class="node" data-go="si"><b>SI</b><span>兜案子、選硬體和 EMS，決定 BOM</span></button>
+    <div class="arr">→</div>
+    <div class="node"><b>案場／業主</b><span>工廠、商場、資料中心</span></div>
+    <div class="arr">→</div>
+    <div class="node"><b>維運方</b><span>原 SI、獨立維運商或業主自己</span></div>
+  </div>
+</div></header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;padding:12px 12px 10px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+nav.tabs a i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:1px 7px;margin-left:4px}
+</style>
+<nav class="tabs" aria-label="分類"><div class="wrap">
+  <a href="#overview" data-tab="overview">總覽</a>
+  <a href="#hardware" data-tab="hardware">硬體供應商<i data-n="hw"></i></a>
+  <a href="#ems" data-tab="ems">EMS 廠商<i data-n="ems"></i></a>
+  <a href="#si" data-tab="si">SI<i data-n="si"></i></a>
+  <a href="#roles" data-tab="roles">多重角色對照</a>
+  <a href="#more" data-tab="more">外商與延伸名單</a>
+  <a href="#market" data-tab="market">市場與法規</a>
+  <a href="#strategy" data-tab="strategy">合作與競爭判讀</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:26px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left}
+button.tile:hover{border-color:var(--accent)}
+.tile .num{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--accent)}
+.tile .lab{font-weight:700}
+.tile .sm{font-size:12.5px;color:var(--muted)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.key{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.key h3{font-size:16px;margin-bottom:6px}
+.key p{color:var(--ink)}
+.note{margin-top:22px;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;max-width:80ch}
+.srcs{font-size:12px;white-space:nowrap}
+.srcs a{margin-left:4px}
+</style>
+<section class="tab" id="sec-overview">
+  <h2 class="h2">總覽</h2>
+  <p class="lede">台灣儲能的 BOM 由十餘家垂直整合的 SI 決定；市場正從飽和的電網側輔助服務，轉向有補助、必須採用國產電芯的表後儲能。</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="keys">
+    <div class="key"><h3>誰決定 BOM</h3><p>台普威、盛達／盛齊綠能、台達電、台泥／NHOA.TCC、東元、士林電機、泓德／星星電力、大亞／智璞儲能。多數大型玩家同時跨硬體、EMS、SI、交易與維運。</p></div>
+    <div class="key"><h3>錢往哪裡移動</h3><p>dReg 與 E-dReg 結清價長期為 NT$0／MWh，電網側已飽和。2026–2027 年的成長來自表後工商業與 AI 資料中心儲能，由經濟部四年 50 億元、目標 1,000 MWh 的補助帶動。<span data-src="1,91"></span></p></div>
+    <div class="key"><h3>新的硬體層</h3><p>補助要求國產電芯與非中國製通訊模組，帶出台塑新智能、長庚國際能源、鴻海聯盟與睿騰能源等新硬體玩家，是導入電池分析的近期目標。</p></div>
+    <div class="key"><h3>電池分析的競爭態勢</h3><p>台達 DeltaGrid、智電系統 GridInsight、工研院 EMS 在電池健康分析上有部分重疊。TWAICE、ACCURE、Zitara、Volytica 等外商尚未宣布台灣客戶。</p></div>
+  </div>
+  <p class="note">收錄原則：只保留信心等級為「高」或「中」的公司；低信心、僅有 2021 年舊名單佐證、以及尚未驗證的候選公司都已移除。同一家公司若橫跨多個角色，會在各分類各列一筆，並可在「多重角色對照」一次比較。</p>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.bar input[type=search]{flex:1 1 220px;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp .gl{font-size:12.5px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+.status{font-size:13.5px;color:var(--muted);margin:10px 2px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status .clear{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px}
+.subh{display:flex;align-items:baseline;gap:8px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.subh h3{font-size:17px}
+.subh span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.list{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.card.h{border-left:4px solid var(--accent)}
+.card.m{border-left:4px solid var(--mid)}
+.chead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.chead h4{font-size:17px;font-weight:700}
+.chead h4 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.h{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+.pill.m{background:var(--mid-soft);border-color:var(--mid);color:var(--mid);font-weight:700}
+.pill.t{border-color:var(--accent);color:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
+.cols h5{margin:0 0 2px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.cols p{font-size:14.5px}
+.cfoot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.cfoot .also button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:1px 9px;font-size:12.5px;margin-left:4px}
+.cfoot .also button:hover{border-color:var(--accent);color:var(--accent)}
+.cfoot a{margin-left:6px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+</style>
+<section class="tab" id="sec-dir">
+  <h2 class="h2" id="dir-title">名錄</h2>
+  <p class="lede" id="dir-lede"></p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜尋公司、產品、案場或夥伴" aria-label="搜尋">
+    <div class="grp" id="f-cf"><span class="gl">信心</span></div>
+    <div class="grp" id="f-extra"></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div id="dir-list"></div>
+</section>
+
+<style>
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--bg);white-space:nowrap}
+.roles td.c,.roles th.c{text-align:center;width:13%}
+.roles td:first-child{font-weight:700;min-width:190px}
+.roles .yes{color:var(--accent);font-weight:900}
+.roles .part{font-size:12.5px;color:var(--mid);font-weight:700}
+.roles button.lnk{border:1px solid transparent;background:none;border-radius:6px;padding:2px 8px}
+.roles button.lnk:hover{border-color:var(--accent);background:var(--accent-soft)}
+.roles td .cnt{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:12px 2px 0}
+</style>
+<section class="tab" id="sec-roles">
+  <h2 class="h2">多重角色對照</h2>
+  <p class="lede">同一家公司或集團在產業鏈上同時扮演哪些角色。點選角色篩選列表；點格子裡的勾，直接看該公司在那個分類的條目。</p>
+  <div class="bar"><div class="grp" id="f-role"><span class="gl">只看具備此角色者</span></div></div>
+  <div class="tw"><table class="roles">
+    <thead><tr><th>公司／集團</th><th class="c">硬體</th><th class="c">EMS</th><th class="c">SI</th><th class="c">合格交易者</th><th class="c">維運</th></tr></thead>
+    <tbody id="roles-body"></tbody>
+  </table></div>
+  <div class="legend"><span><b class="yes" style="color:var(--accent)">✔</b> 具備該角色</span><span>文字註記：部分具備或透過夥伴</span><span>空白：未見該角色</span></div>
+</section>
+
+<style>
+.banner{background:var(--mid-soft);border:1px solid var(--mid);color:var(--mid);border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:20px;max-width:80ch}
+.blk{margin-bottom:28px}
+.blk h3{font-size:17px;margin-bottom:8px}
+.blk p.d{color:var(--muted);font-size:14px;margin-bottom:10px;max-width:75ch}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.names span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:14px}
+.plain{margin:0;padding-left:20px;max-width:78ch}
+.plain li{margin-bottom:6px}
+</style>
+<section class="tab" id="sec-more">
+  <h2 class="h2">外商與延伸名單</h2>
+  <p class="lede">在台有實際案場的外商，以及可以再往下挖的合格交易者與光儲得標者名單。</p>
+  <div class="blk">
+    <h3>在台有案場的外商</h3>
+    <div class="tw"><table>
+      <thead><tr><th>公司</th><th>角色</th><th>台灣佐證</th></tr></thead>
+      <tbody>
+        <tr><td><b>Fluence</b>（美／德）</td><td>整合商／技術</td><td>與東元合作台電龍潭 60 MW；與利佳興業合作 AFC。<span data-src="39,85"></span></td></tr>
+        <tr><td><b>Tesla</b></td><td>Megapack 硬體</td><td>翰可國際 5 MW／10 MWh 案場。<span data-src="80"></span></td></tr>
+        <tr><td><b>CATL</b>（中國，僅上游）</td><td>電芯</td><td>台普威 2021 年案場採用。</td></tr>
+        <tr><td><b>NHOA</b>（義大利，台泥持有）</td><td>整合商</td><td>台泥集團案場。</td></tr>
+        <tr><td><b>Enel X／義電智慧能源</b></td><td>聚合商</td><td>合格交易者總容量前三。<span data-src="86"></span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="banner">以下兩份名單來自 POXA 週報與能源署公告，是公司名稱的彙整，沒有逐家評定信心等級，角色也未個別查證。適合當成後續開發的線索池。</div>
+  <div class="blk">
+    <h3>電力交易平台合格交易者</h3>
+    <p class="d">2024 年底共有 102 家合格交易者，2026 年 7 月光是 E-dReg 就有 43 家。每一家都要運行調度軟體（自研或授權），因此既是 EMS 買家，也是潛在的維運付費方。<span data-src="54,64"></span></p>
+    <p class="d"><b>E-dReg／dReg 交易者</b></p>
+    <div class="names"><span>能元超商</span><span>台普威</span><span>富威電力</span><span>親家能源</span><span>星佑能源</span><span>拓森能源</span><span>綠立新能源</span><span>綠悠能源</span><span>大東電業廠</span><span>國碩科技</span><span>智璞儲能（大亞）</span><span>大蓄能源（大亞）</span><span>旭昇一</span><span>星德</span><span>宇軒綠能（194.9 MW）</span><span>順陽第一太陽能（50 MW）</span><span>崴曼科技</span><span>盛齊綠能</span><span>智鑫能源</span><span>東電綠能</span><span>南方電力</span><span>新星</span><span>震江電力</span><span>熙特爾</span></div>
+    <p class="d" style="margin-top:14px"><b>備轉市場交易者</b> <span data-src="61,66"></span></p>
+    <div class="names"><span>承研能源科技</span><span>倍捷</span><span>安瑟樂威</span><span>義電智慧能源</span></div>
+    <p class="d" style="margin-top:14px"><b>早期進場者</b> <span data-src="68,69"></span></p>
+    <div class="names"><span>大同</span><span>台達</span><span>漢翔</span><span>中鋼</span><span>大亞</span><span>台泥</span></div>
+    <p class="d" style="margin-top:14px">退出：國瑞汽車於 2026 年 6 月撤回 4.2 MW。<span data-src="67"></span></p>
+  </div>
+  <div class="blk">
+    <h3>光儲合一得標者</h3>
+    <p class="d">多為案場業主，會再發包給 SI。<span data-src="83,84"></span></p>
+    <div class="names"><span>思富資本太陽能</span><span>寶興能源</span><span>城市發展電業</span><span>志光能源</span><span>嵩旺能源</span><span>玖炬</span><span>泰源電力</span><span>台灣速力太陽能源</span><span>碩明一號</span><span>禾迅一號</span><span>天英能源</span><span>天心智慧綠能</span><span>星崙電業</span><span>學參能源</span><span>台灣艾貴綠能</span><span>裕隆汽車</span><span>心忠電業</span><span>大創綠能</span></div>
+  </div>
+  <div class="blk">
+    <h3>還能再挖名單的地方</h3>
+    <ul class="plain">
+      <li>POXA 週報：各商品的合格交易者排名與光儲得標者。</li>
+      <li>台電電力交易平台：合格交易者名冊。</li>
+      <li>經濟部能源署：光儲公告與表後補助核定名單。</li>
+      <li>Energy Taiwan／台灣國際智慧能源週 2026 參展名單（盛達、台普威、智電系統與鴻海聯盟皆有參展）。</li>
+      <li>台灣電池協會會員名單。</li>
+      <li>DIGITIMES 表後供應鏈報導；財訊、工商時報、MoneyDJ 的儲能概念股整理。</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:8px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fact h3{font-size:16px;margin-bottom:8px}
+.fact ul{margin:0;padding-left:18px}
+.fact li{margin-bottom:6px;font-size:14.5px}
+.fact b.n{font-variant-numeric:tabular-nums}
+.fact.wide{grid-column:1/-1}
+</style>
+<section class="tab" id="sec-market">
+  <h2 class="h2">市場與法規</h2>
+  <p class="lede">2026 年底的台灣儲能市場：電網側飽和、表後補助起步、消防規範趨嚴。</p>
+  <div class="facts">
+    <div class="fact"><h3>容量</h3><ul>
+      <li>第三方彙整台電資料，併網電池儲能約 <b class="n">868 MW</b>（非台電官方統計）。<span data-src="87"></span></li>
+      <li>台電 2025 年目標 <b class="n">1,000 MW</b>：自建 160 MW，交易平台採購 840 MW。<span data-src="88"></span></li>
+      <li>dReg 參與量約 <b class="n">803 MW</b>（2026 年 6 月）；E-dReg <b class="n">1,328.8 MW</b>（2026 年 7 月）。<span data-src="67,64"></span></li>
+      <li>E-dReg 最大需求量 818.5 MW（2026 年 1 月 22 日，POXA）。</li>
+    </ul></div>
+    <div class="fact"><h3>電網側飽和</h3><ul>
+      <li>POXA 2026 年 8 月 17 日週報：dReg 結清價連續 <b class="n">942 天</b>、E-dReg 連續 <b class="n">243 天</b>為 NT$0／MWh。</li>
+      <li>台電 2022 年 10 月中停止受理 dReg；2023 年 5 月 22 日暫停 E-dReg 併網申請，當時申請量 4,271 MW，超過 2025 年目標八倍。</li>
+      <li>盛達 2026 年 1–8 月沒有認列電網側營收，2025 年該項占營收 44%。<span data-src="89"></span></li>
+      <li>智璞 100 MW E-dReg 案場：2025 年 9 月 14 日至年底收入 NT$1.53 億，2026 年第三季只有 NT$0.96 億。<span data-src="78"></span></li>
+    </ul></div>
+    <div class="fact"><h3>光儲合一</h3><ul>
+      <li>經濟部計畫目標 500 MW。</li>
+      <li>費率由 2022 年的每度 NT$9.59 降到 2025 年第一期的 NT$7.38；該期核配 26.469 MW、五家得標。<span data-src="90,77"></span></li>
+    </ul></div>
+    <div class="fact"><h3>表後儲能補助</h3><ul>
+      <li>《產業儲能設備設置補助要點》2025 年 12 月 19 日公告，2026 年起四年共 NT$50 億（15、15、10、10 億），目標 1,000 MWh。<span data-src="91"></span></li>
+      <li>每 MWh 補助 NT$500 萬，單一案場上限 10 MWh（NT$5,000 萬）。</li>
+      <li>必須使用國產電芯，通訊模組不得為中國製；系統需符合 CNS 62619。</li>
+      <li>工商時報報導：2026 年前十個月申請 28 件（123.31 MWh），核准 22 件（107.51 MWh），約年度目標的 35%。</li>
+      <li>需求來源：用電大戶條款、時間電價套利、需量管理、AI 資料中心備援。</li>
+    </ul></div>
+    <div class="fact wide"><h3>消防安全：事故</h3><ul>
+      <li>2020 年：內湖一座待安裝的儲能貨櫃起火，損失約 NT$6,000 萬。<span data-src="92"></span></li>
+      <li>2022 年 3 月：龍井儲能案場火警。<span data-src="93"></span></li>
+      <li>其後：龍井工業路 LFP 貨櫃起火，當地指出約 35°C 高溫下缺少遮陽。<span data-src="94"></span></li>
+      <li>2025 年 1 月：載運 3,200 顆 LFP 電芯的貨車在雲林翻覆，16 小時後起火並延燒 10 小時；台灣電池協會呼籲訂定運輸規範（UN 38.3、30% 電量）。<span data-src="96"></span></li>
+    </ul></div>
+    <div class="fact wide"><h3>消防安全：規範</h3><ul>
+      <li>《提升儲能系統消防安全管理指引》2025 年 11 月修正，適用 20 kWh 以上的併網與表後鋰電系統。<span data-src="99,100"></span></li>
+      <li>需提出火災風險評估報告與 UL9540A 熱失控資料。</li>
+      <li>撒水或水霧防護，密度 12.2 L/min/m²。</li>
+      <li>偵煙設備；氣流影響偵測時，<b>BMS／EMS 告警須連動到火警受信總機</b>。</li>
+      <li>兩組以上由氣體偵測觸發的防爆通風。</li>
+      <li>與危險場所距離 30 公尺（設防火牆可縮減）；50 kWh 櫃體間距 1 公尺；貨櫃尺寸不超過 16.2 × 2.6 × 3.2 公尺。</li>
+      <li>CNS 62933-5-2 附錄 C 燃燒測試正在成為差異化條件。<span data-src="5"></span></li>
+    </ul></div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;gap:12px;max-width:900px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.step .no{grid-row:1/3;font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.step h3{font-size:17px}
+.step ul{margin:6px 0 0;padding-left:18px;grid-column:2}
+.step li{margin-bottom:6px}
+</style>
+<section class="tab" id="sec-strategy">
+  <h2 class="h2">合作與競爭判讀</h2>
+  <p class="lede">對應「技術上綁硬體端，商業上激勵 SI 和維運方」的策略，從名錄整理出的優先順序。</p>
+  <div class="steps">
+    <div class="step"><div class="no">1</div><h3>誰掌握 BOM</h3><ul>
+      <li><b>台普威</b>是最明確的 BOM 決策者：EMS 不綁品牌、可整合七個電池品牌，24 小時遠端維運，在台 354 MW／824 MWh，逐案挑選電芯。<span data-src="70,46"></span></li>
+      <li><b>盛達／盛齊綠能</b>握有最大的維運合約量（電網側 796 MWh），並與鴻海一起決定表後櫃體。<span data-src="51"></span></li>
+      <li><b>東元、士林電機</b>是崛起中的表後 EPC 決策者，士電 2026 年目標 500 MWh。<span data-src="76"></span></li>
+      <li><b>台達、台泥</b>是封閉的垂直整合體系。</li>
+    </ul></div>
+    <div class="step"><div class="no">2</div><h3>最適合導入第三方分析的硬體端</h3><ul>
+      <li>新的國產電芯玩家需要安全背書來通過補助審查、讓融資方放心：<b>長庚國際能源、台塑新智能、鴻海 306 kWh 電池櫃</b>（認證窗口在 2027 上半年，現在就該整合）與<b>睿騰能源</b>。</li>
+      <li>這些硬體玩家目前沒有一家主打車隊／機群層級的衰退分析。</li>
+      <li>消防指引要求 BMS／EMS 告警連動火警總機，等於提供一個與法遵綁定的切入點：熱失控早期預警。</li>
+    </ul></div>
+    <div class="step"><div class="no">3</div><h3>較像競爭者的玩家</h3><ul>
+      <li>台達 DeltaGrid 主打預測性維護與壽命估算，可把 BAI 定位為互補的電芯層級診斷。<span data-src="45"></span></li>
+      <li>工研院提供電池老化健檢服務。<span data-src="42"></span></li>
+      <li>智電系統 GridInsight 會把告警自動轉成維運工單。<span data-src="53"></span></li>
+      <li>睿騰、台普威、星星電力都在 EMS 裡主打 AI。</li>
+      <li>TWAICE、ACCURE、Zitara、Volytica 尚未宣布台灣客戶，窗口還在，但不會太久。</li>
+    </ul></div>
+    <div class="step"><div class="no">4</div><h3>建議的推進順序</h3><ul>
+      <li>2027 年第一季：找一家不綁品牌的 SI（台普威或盛齊綠能），在既有 E-dReg 機群上做試點。結清價為 NT$0 時，找回可用容量就是實際收益。</li>
+      <li>同步向長庚與鴻海提案，把 BAI 綁進符合補助規定的儲能櫃。</li>
+      <li>接觸士林電機與東元：它們是需要維運分析層的表後 EPC。</li>
+    </ul></div>
+  </div>
+  <p class="note">提醒：部分公司的產能數字可能已過時（如能元）；信心為「中」的條目多半只有次級來源佐證，外聯前建議再確認一次。</p>
+</section>
+
+</main>
+
+<script>
+const SRC={1:["MoneyDJ","http://www.moneydj.com/KMDJ/News/NewsViewer.aspx?a=1a3d7b72-3617-4065-b0f6-dafc17438499"],2:["工商時報","https://www.ctee.com.tw/news/20250313700827-430503"],3:["工商時報","https://www.ctee.com.tw/news/20261014701721-430503"],4:["104","https://www.104.com.tw/company/1a2x6bma4b/feeds?postNo=vip_post_c8efebf7-a376-4f9e-a0eb-13bd114aa56f"],5:["鉅亨網","https://news.cnyes.com/news/id/6396859"],6:["經濟日報","https://money.udn.com/money/story/5735/8709603"],7:["自由財經","https://ec.ltn.com.tw/article/breakingnews/5123783"],8:["台灣精品","https://www.taiwanexcellence.org/tw/award/product/1150195"],10:["華視／中央社","https://news.cts.com.tw/cna/money/202611/202611093098921.html"],11:["科技新報","https://technews.tw/2026/08/21/moea-subsidizes-behind-meter-energy-storage-tcc-gss-enebest-seize-business-opportunities/"],12:["Molicel ESG","https://www.molicel.com/wp-content/uploads/Molicel-2024-ESG-Report_%E8%8B%B1%E6%96%87%E7%89%88_FINAL_250916.pdf"],13:["科技新報","https://finance.technews.tw/2026/10/16/foxconn-energy-storage"],14:["中央社","https://www.cna.com.tw/news/afe/202610160107.aspx"],16:["壹蘋新聞網","https://news.nextapple.com/finance/20260510/05EFDBE94F79E305BD77D5B3FF740B21"],20:["工商時報","https://www.ctee.com.tw/news/20240606700684-430502"],21:["中時","https://www.chinatimes.com/realtimenews/20250508001966-260410"],23:["睿騰官網","https://www.keelgoal.com.tw/news-detail/10__1/"],24:["Verkita","https://www.verkita.com/keelgoal-concall-2025may"],25:["FinanceFAQHub","https://financefaqhub.com/ranking-of-energy-storage-companies-in-taiwan/"],26:["Yahoo 股市","https://tw.stock.yahoo.com/news/%E6%96%B0%E7%9B%9B%E5%8A%9B%E6%AF%9B%E5%88%A9%E7%8E%87%E5%84%B2%E8%83%BD%E6%9C%80%E9%AB%98-%E4%BB%8A%E5%B9%B4%E4%B8%8A%E5%8D%8A%E5%B9%B4%E5%87%BA%E8%B2%A8ups%E7%82%BA%E4%B8%BB-024700661.html"],27:["Yahoo 股市","https://tw.stock.yahoo.com/news/%E9%A0%86%E9%81%94%E6%93%B4%E5%8F%B0-%E6%B3%B0bbu%E7%94%A2%E8%83%BD-10%E6%9C%88%E5%95%9F%E5%8B%95%E9%AB%98%E5%8A%9F%E7%8E%87%E5%87%BA%E8%B2%A8-014000357.html"],29:["盛達 ESG","https://www.esg.billion.com/news/2025q1-shareholder-meeting"],30:["聚磊官網","https://www.grtek.com.tw/zh/custom_cg53347.html"],32:["新盛力官網","https://www.stl-tech.com/technology.asp"],36:["FinanceFAQHub","https://financefaqhub.com/taiwan-energy-storage-system-manufacturers-ranking/"],37:["台達官網","https://www.deltaww.com/campaign/EnergyStorageSystem/"],38:["科技新報","https://technews.tw/2026/08/26/government-promotes-microgrid-energy-storage-three-players-compete-business"],39:["數位時代","https://www.bnext.com.tw/article/81619/2024-energy-storage-grid-energy-storage-solar-energy"],41:["數位時代","https://www.bnext.com.tw/article/80769/delta-energy-storage-formosa-smart-energy-2024"],42:["工研院","https://ictjournal.itri.org.tw/xmdoc/cont?xsmsid=0M236556839091904564&sid=0N177486322970630021"],44:["PressPlay","https://www.pressplay.cc/project/2667A183130728C4AE30928EF3CFF4DD/articles/28F9904C2D027AD0BADA0DC2C165D10F"],45:["台達官網","https://www.deltaww.com/zh-TW/products/18"],46:["鏡週刊","https://www.mirrormedia.mg/story/20260520-217cnt-100555"],47:["壹蘋新聞網","https://news.nextapple.com/finance/20260911/2218EC025F1B8F4EB6DD415986E2C283"],48:["泓德官網","https://www.hdrenewables.com/titan-ems"],49:["泓德官網","https://www.hdrenewables.com/en/products/ems/"],50:["科技新報","https://finance.technews.tw/2026/10/21/sub-5mw"],51:["盛達法說會","https://irp.cdn-website.com/d70e71db/files/uploaded/2026%E7%AC%AC%E4%B8%80%E5%AD%A3%E7%9B%9B%E9%81%94%E6%B3%95%E8%AA%AA%E6%9C%83.pdf"],52:["安瑟樂威官網","https://www.ancillarypower.com/"],53:["EPA Design","https://www.epadesign.tw/2026/10/10/gridinsight-ems-interface-launch-smart-power-system/"],54:["POXA","https://info.poxa.io/report/20241230"],55:["POXA","https://poxa.io/report/20240909"],61:["POXA","https://info.poxa.io/report/20260504"],62:["POXA","https://poxa.io/report/20260216"],64:["POXA","https://poxa.io/report/20260727"],66:["POXA","https://poxa.io/report/20260302"],67:["POXA","https://poxa.io/report/20260629"],68:["自由財經","https://ec.ltn.com.tw/article/paper/1584109"],69:["中央社","https://www.cna.com.tw/news/afe/202111150298.aspx"],70:["經濟日報","https://money.udn.com/money/story/5635/9813170"],72:["數位時代","https://www.bnext.com.tw/article/68673/new-energy-0420"],74:["工商時報","https://www.ctee.com.tw/news/20260711700391-430503"],76:["旺得富","https://wantrich.chinatimes.com/news/20260915900001-420101"],77:["鉅亨網","https://news.cnyes.com/news/id/5292213"],78:["方格子","https://vocus.cc/article/6b20c851fd897800014b9190"],79:["旺得富","https://wantrich.chinatimes.com/news/20250923900343-420101"],80:["行政院","https://www.ey.gov.tw/File/783413302EA6931E?A=C"],83:["POXA","https://info.poxa.io/report/20251124"],84:["行政院公報","https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031087/ch04/type3/gov31/num7/Eg.pdf"],85:["iThome","https://www.ithome.com.tw/pr/150642"],86:["經濟日報","https://money.udn.com/SSI/2022/new_energy_50/index.html"],87:["24tw","https://24tw.de/plants/p/"],88:["Yahoo 新聞","https://tw.news.yahoo.com/%E5%8F%B0%E9%9B%BB%E9%9B%BB%E5%8A%9B%E4%BA%A4%E6%98%93%E5%B9%B3%E5%8F%B0-35%E6%A5%AD%E8%80%85%E5%8F%83%E8%88%87-140203131.html"],89:["PoorStock","https://poorstock.com/earningcall/3027"],90:["POXA","https://poxa.io/report/20250526"],91:["聯合新聞網","https://udn.com/news/story/7238/9046428"],92:["TVBS","https://news.tvbs.com.tw/local/1355934"],93:["環境資訊中心","https://e-info.org.tw/node/234281"],94:["自由時報","https://news.ltn.com.tw/news/society/breakingnews/4354231"],96:["工商時報","https://www.ctee.com.tw/news/20250110700333-439901"],99:["Firelink","https://www.firelink.com.tw/tw/news-detail/ess-guideline-2025"],100:["消防署","https://law.nfa.gov.tw/MOBILE/law.aspx?lsid=FL099497"]};
+
+const A="產品與角色",B="案場・夥伴・BOM 線索",E1="EMS 產品與能力",E2="備註與 BOM 訊號",S1="市場區隔",S2="台灣規模與案場",S3="BOM 鏈（電芯／PCS／EMS）",S4="維運";
+const P=[
+/* 硬體：電芯 */
+{g:"fset",n:"台塑新智能",en:"Formosa Smart Energy Tech (FSET)",l:"未上市（台塑集團）",c:"hw",s:"cell",cf:"h",f:[[A,"LFP 電芯與模組。彰濱廠 2.1 GWh，為台灣最大 LFP 電芯基地；二期規劃 5 GW，預計 2028 年 5 月量產。液冷儲能櫃單櫃 4.61 MWh。"],[B,"已出貨一座 100 MW／350 MWh 電網級案場（未具名）。台灣首家通過 CNS 62933-5-2 附錄 C 大規模燃燒測試。系統符合表後補助規定（國產電芯、CNS 62619）。產業儲能占營收 60–70%。"]],src:[2,3,4,5]},
+{g:"cgie",n:"長庚國際能源",en:"Chang Gung International Energy",l:"未上市",c:"hw",s:"cell",cf:"h",f:[[A,"LFP 軟包電芯。樹林廠 400 MWh，2027 年觀音廠 3 GWh（目標合計 3.4 GW）。貨櫃型儲能 C1400A、C2100A、C2100B、C2900，具 UL9540A。"],[B,"東元與新光合纖表後補助案的電芯供應商，該案 2026 年 10 月底開始運轉，由東元負責系統設計與整合。"]],src:[6,7,8,10]},
+{g:"tcc",n:"能元科技",en:"E-One Moli Energy (Molicel)",l:"台泥子公司",c:"hw",s:"cell",cf:"h",cn:"電芯角色明確；產能數字可能過時",f:[[A,"NMC 圓柱電芯（21700、P50B／P60），供應台泥 EnergyArk 儲能與資料中心備援。"],[B,"整合商為姊妹公司 NHOA.TCC。"]],src:[11,12]},
+{g:"foxconn",n:"鴻海",en:"Hon Hai / Foxconn",l:"上市 2317",c:"hw",s:"cell",cf:"h",cn:"角色明確；電芯化學體系未揭露",f:[[A,"供應國產電芯給 306 kWh 直流電池櫃，可搭配 PCS 與 EMS。2026 年開發電池櫃，2027 上半年認證並供貨。"],[B,"與東電綠能、利佳興業、盛齊綠能、晟瑞科技組成聯盟，目標 2027 年累計 100 MWh。"]],src:[13,14]},
+{g:"gus",n:"格斯科技",en:"Gus Technology",l:"6940",c:"hw",s:"cell",cf:"m",f:[[A,"軟包 LTO、XNO（鈮）與 NMC 電芯。中壢廠約 1 GWh；XNO 產能 2026 年約 300 MWh，2027 年升至 600 MWh。"],[B,"LTO 電芯供應韓國 BPS，用於國防儲能與資料中心 UPS。尚未見台灣儲能整合商採用。"]],src:[11,16]},
+{g:"synergy",n:"興能高",en:"",l:"—",c:"hw",s:"cell",cf:"m",f:[[A,"鋰電芯廠，另提供客製 BMS 與 BMS–PCS 整合，用於家用儲能。"],[B,"與天宇共同開發家用儲能 BMS（6 kW PCS、15 kWh 櫃）。"]],src:[20]},
+/* 硬體：模組／電池包 */
+{g:"keelgoal",n:"睿騰能源",en:"Keelgoal Energy",l:"興櫃 7758（2025 年 5 月 8 日登錄）",c:"hw",s:"pack",cf:"h",f:[[A,"鋰電池組與系統設計。MW 級貨櫃取得 IEC 62933 型式認證。自有 EMS，AI 已用於客戶案場。有 AFC（電網側）、工商業與充電站實績。"],[B,"加百裕持股約 64%，並代工其模組。公司規模小、以研發為主，適合作為整合對象。"]],src:[21,23,24]},
+{g:"keelgoal",n:"加百裕",en:"Celxpert",l:"上市 3323",c:"hw",s:"pack",cf:"m",f:[[A,"電池模組與儲能貨櫃。"],[B,"睿騰能源的母公司與代工廠。"]],src:[25]},
+{g:"stl",n:"新盛力",en:"STL Technology",l:"4931",c:"hw",s:"pack",cf:"h",cn:"角色明確；以 BBU／UPS 為主",f:[[A,"電池組，BMS 與韌體自行開發。儲能（BBU 加 UPS）占營收逾 50%。"],[B,"2026 年儲能出貨以雲端服務商用的約 10 kW UPS 為主，不是電網級儲能。"]],src:[26,32]},
+{g:"dynapack",n:"順達",en:"Dynapack",l:"3211",c:"hw",s:"pack",cf:"h",cn:"僅限 BBU",f:[[A,"電池模組；AI 伺服器用 BBU（3–12 kW）。"],[B,"屬資料中心備援，不是定置型電網儲能。"]],src:[27]},
+{g:"aes",n:"AES-KY 動力科技",en:"",l:"6781",c:"hw",s:"pack",cf:"h",cn:"僅限 BBU",f:[[A,"BBU 模組，供應美國雲端服務商（占營收 70%）。"],[B,"不是電網級儲能。"]],src:[]},
+{g:"tenergy",n:"天宇",en:"",l:"—",c:"hw",s:"pack",cf:"m",f:[[A,"家用儲能電池組與櫃體。"],[B,"BMS 來自興能高。"]],src:[20]},
+{g:"billion",n:"晟瑞科技",en:"盛達集團",l:"盛達（3027）子公司",c:"hw",s:"pack",cf:"h",f:[[A,"客製電池系統；本地控制器與 EMS 介面（桃園新屋光儲微電網）。"],[B,"鴻海國產電芯聯盟成員。"]],src:[29,14]},
+{g:"grtek",n:"聚磊智慧能源",en:"GRTEK",l:"未上市",c:"hw",s:"pack",cf:"m",f:[[A,"儲能與動力電池組設計；多層級 BMS；主打 AI 驅動的儲能整合。"],[B,"新創規模。"]],src:[30]},
+/* 硬體：儲能櫃 */
+{g:"delta",n:"台達電",en:"Delta Electronics",l:"上市 2308",c:"hw",s:"cab",cf:"h",f:[[A,"PCS、儲能系統（M2 系列）、控制器、DeltaGrid EM。"],[B,"首家通過台電三項測試（dReg0.25、dReg0.5、sReg）。10 套以上 MW 級系統；平鎮廠 5 MW 參與台電調頻；金門夏興 2 MW／1 MWh。"]],src:[37,38]},
+{g:"tcc",n:"台泥／NHOA.TCC／EnergyArk",en:"TCC",l:"上市 1101",c:"hw",s:"cab",cf:"h",f:[[A,"混凝土 EnergyArk 儲能櫃；NHOA 負責整合。台泥 2021 年 7 月以 1.32 億歐元取得 ENGIE EPS 60.48% 股權，2024 年以每股 1.25 歐元將 NHOA 私有化。"],[B,"台電首張 AFC 合約。最大案場位於蘇澳與花蓮水泥廠。"]],src:[12,39]},
+{g:"lijia",n:"利佳興業",en:"",l:"未上市",c:"hw",s:"cab",cf:"h",f:[[A,"PCS 與電池儲能設備。"],[B,"Fluence 的 AFC 合作夥伴；鴻海聯盟成員。"]],src:[85,14]},
+{g:"foxconn",n:"鴻海",en:"Hon Hai / Foxconn",l:"上市 2317",c:"hw",s:"cab",cf:"h",f:[[A,"採國產電芯的 306 kWh 直流電池櫃。"],[B,"2027 年開始供貨。"]],src:[13]},
+{g:"fset",n:"台塑新智能",en:"FSET",l:"未上市（台塑集團）",c:"hw",s:"cab",cf:"h",f:[[A,"4.61 MWh 液冷儲能櫃；1,056 V 高壓系統。"],[B,"—"]],src:[4,41]},
+{g:"cgie",n:"長庚國際能源",en:"Chang Gung International Energy",l:"未上市",c:"hw",s:"cab",cf:"h",f:[[A,"C 系列貨櫃型儲能。"],[B,"—"]],src:[8]},
+{g:"keelgoal",n:"睿騰能源",en:"Keelgoal Energy",l:"興櫃 7758",c:"hw",s:"cab",cf:"h",f:[[A,"通過 IEC 62933 的儲能貨櫃。"],[B,"—"]],src:[23]},
+{g:"billion",n:"盛達",en:"Billion Electric（Fusio Nex）",l:"上市 3027",c:"hw",s:"cab",cf:"h",f:[[A,"100–500 kWh 工商業一體機。Fusio Nex 通過日本九州電力併網審查。"],[B,"日本首案 125 kW／261 kWh。"]],src:[]},
+{g:"tatung",n:"大同",en:"Tatung",l:"上市 2371",c:"hw",s:"cab",cf:"h",f:[[A,"經濟部 7 MW 前瞻示範案場的系統供應商。"],[B,"首批四家合格交易者之一。"]],src:[]},
+{g:"keelgoal",n:"加百裕",en:"Celxpert",l:"上市 3323",c:"hw",s:"cab",cf:"m",f:[[A,"儲能貨櫃。"],[B,"—"]],src:[25]},
+{g:"fortune",n:"華城電機",en:"Fortune Electric",l:"上市 1519",c:"hw",s:"cab",cf:"h",f:[[A,"變壓器與開關設備；儲能併網工程。"],[B,"以工研院 EMS 建置 2 MW dReg0.25 案場。"]],src:[42]},
+{g:"chem",n:"中興電工",en:"Chung-Hsin Electric",l:"上市 1513",c:"hw",s:"cab",cf:"m",f:[[A,"GIS（台灣唯一 345 kV 製造商）；EPC。"],[B,"關於其 AFC 高市占的說法，來源品質偏低。"]],src:[]},
+{g:"shihlin",n:"士林電機",en:"Shihlin Electric",l:"上市 1503",c:"hw",s:"cab",cf:"h",f:[[A,"變壓器、開關設備、表後儲能 EPC。"],[B,"詳見 SI 分類。"]],src:[74]},
+{g:"allis",n:"亞力電機",en:"",l:"上市 1514",c:"hw",s:"cab",cf:"m",f:[[A,"配電盤、變壓器、大型 UPS，用於光儲與晶圓廠案場。"],[B,"—"]],src:[44]},
+/* EMS */
+{g:"delta",n:"台達電",en:"DeltaGrid EM",l:"上市 2308",c:"ems",t:["i","ii"],cf:"h",f:[[E1,"圖形化監控；跨太陽能、充電樁與儲能的調度；預測性維護與壽命估算。"],[E2,"與台達硬體綁在一起，實質上是封閉堆疊。"]],src:[45]},
+{g:"tpe",n:"台普威",en:"TPE",l:"7921（母公司雲豹 6869）",c:"ems",t:["ii","i"],cf:"h",f:[[E1,"自研 EMS，可整合七個電池品牌，一秒內反應；取得日本 JC-STAR 認證。"],[E2,"不綁品牌，電芯由台普威決定；也對外部案場提供整合服務。"]],src:[46,47]},
+{g:"hdre",n:"泓德能源／星星電力",en:"HD Renewable Energy（TITAN EMS）／Star Trade",l:"6873",c:"ems",t:["i","iii"],cf:"h",f:[[E1,"TITAN EMS 用於輔助服務，內建 AI 發電／用電模型；Energy Cloud 虛擬電廠。"],[E2,"星星電力電網側 60 MW 運轉中；ETF5050 表後共享儲能方案。"]],src:[48,49,38]},
+{g:"billion",n:"盛達／盛齊綠能",en:"Billion Electric",l:"上市 3027",c:"ems",t:["ii","iii"],cf:"h",f:[[E1,"EMS 代管服務，與維運合約連動。"],[E2,"與安瑟樂威合作交易與需量反應。"]],src:[50,51]},
+{g:"keelgoal",n:"睿騰能源",en:"Keelgoal Energy",l:"興櫃 7758",c:"ems",t:["ii"],cf:"h",f:[[E1,"自有 EMS，AI 應用於客戶案場。"],[E2,"—"]],src:[23]},
+{g:"ancillary",n:"安瑟樂威",en:"Ancillary Power",l:"—",c:"ems",t:["iii"],cf:"h",f:[[E1,"台灣首家民營合格交易者，也是首家聚合商；需量反應加儲能。"],[E2,"2026 年 4 月補充備轉排名第一，整體前三。"]],src:[52,61]},
+{g:"enelx",n:"義電智慧能源",en:"Enel X Taiwan（外商）",l:"—",c:"ems",t:["iii"],cf:"h",f:[[E1,"虛擬電廠聚合商。"],[E2,"2026 年總容量前三。"]],src:[86]},
+{g:"nanfang",n:"南方電力",en:"",l:"—",c:"ems",t:["iii"],cf:"h",f:[[E1,"dReg 最大交易者。"],[E2,"總容量排名居首。"]],src:[]},
+{g:"meta",n:"新捷能資訊",en:"MetaEnergy Tech",l:"—",c:"ems",t:["i","iii"],cf:"m",f:[[E1,"雲邊協同的「電易通 Meta Hub」；表後 EMS 把儲能與發電機、UPS 串在一起；主打四合一輔助服務。"],[E2,"—"]],src:[]},
+{g:"sps",n:"智電系統",en:"Smart Power System (SPS)",l:"—",c:"ems",t:["i"],cf:"h",f:[[E1,"GridInsight EMS；IEC 62443-3-3 SL2；告警自動轉成維運工單；負載與發電預測。"],[E2,"以維運為核心，與 PurismEV 的定位有重疊。"]],src:[53]},
+{g:"powerful",n:"強大軟體科技",en:"Powerful Software Technology",l:"—",c:"ems",t:["i"],cf:"m",f:[[E1,"電網側與表後 EMS；虛擬電廠；有設備壽命相關的主張。"],[E2,"—"]],src:[]},
+{g:"union",n:"協同能源",en:"Union Storage Energy System",l:"—",c:"ems",t:["iii"],cf:"m",f:[[E1,"以 iEMS 為基礎的虛擬電廠聚合。"],[E2,"—"]],src:[]},
+{g:"itri",n:"工研院",en:"ITRI",l:"法人（技術授權）",c:"ems",t:["i"],cf:"h",f:[[E1,"AFC 儲能 EMS 與虛擬電廠管理；提供「電池老化健檢」服務。"],[E2,"已用於華城 2 MW 案場。"]],src:[42]},
+{g:"tatung",n:"大同",en:"Tatung",l:"上市 2371",c:"ems",t:["ii","iii"],cf:"h",f:[[E1,"合格交易者。"],[E2,"—"]],src:[68]},
+{g:"aidc",n:"漢翔",en:"AIDC",l:"—",c:"ems",t:["ii"],cf:"h",f:[[E1,"合格交易者。"],[E2,"—"]],src:[68]},
+{g:"csc",n:"中鋼",en:"China Steel",l:"—",c:"ems",t:["ii"],cf:"m",f:[[E1,"電力交易平台參與者。"],[E2,"—"]],src:[]},
+{g:"synergy",n:"興能高",en:"",l:"—",c:"ems",t:["ii"],cf:"m",f:[[E1,"家用儲能的網頁監控。"],[E2,"—"]],src:[20]},
+{g:"teco",n:"東元",en:"TECO",l:"上市 1504",c:"ems",t:["ii"],cf:"m",f:[[E1,"表後案場的軟硬體整合。"],[E2,"—"]],src:[10]},
+{g:"tcc",n:"能元超商",en:"台泥集團",l:"台泥（1101）旗下",c:"ems",t:["ii","iii"],cf:"h",f:[[E1,"E-dReg 最大交易者（170 MW 以上），也是唯一參與全部四項商品的業者。"],[E2,"—"]],src:[54,55]},
+/* SI */
+{g:"tpe",n:"台普威",en:"TPE（雲豹能源子公司）",l:"7921（母公司 6869）",c:"si",om:"y",cf:"h",f:[[S1,"電網側、光儲、AI 資料中心"],[S2,"台灣 354 MW／824 MWh，全球超過 1 GWh。台灣首個 AFC 案、台電首個自建案、首個光儲案；與錸寶合作 60 MW。"],[S3,"多品牌電芯（2021 年採用 CATL）；自有 EMS。"],[S4,"有。24 小時遠端監控，可用率 99.9%。"]],src:[70,46]},
+{g:"billion",n:"盛達／盛齊綠能",en:"Billion Electric",l:"上市 3027",c:"si",om:"y",cf:"h",f:[[S1,"電網側（目前暫停）、表後、日本、澳洲"],[S2,"超過 20 座電網側案場（已建 360.7 MWh）。維運量：電網側 796.25 MWh、表後 11.52 MWh。30 件表後案（91.85 MWh）洽談中。"],[S3,"自研系統；2027 年起採用鴻海國產電芯。"],[S4,"有。10–15 年合約，50 座案場。"]],src:[29,51,36]},
+{g:"delta",n:"台達電",en:"Delta Electronics",l:"上市 2308",c:"si",om:"y",cf:"h",f:[[S1,"電網、工商業、微電網"],[S2,"10 套以上 MW 級系統。"],[S3,"自有 PCS、BMS 與 EMS。"],[S4,"有。"]],src:[37]},
+{g:"tcc",n:"台泥／NHOA.TCC",en:"TCC",l:"上市 1101",c:"si",om:"y",cf:"h",f:[[S1,"電網側"],[S2,"擁有最大案場；台電首張 AFC 合約。"],[S3,"能元電芯、EnergyArk 櫃體。"],[S4,"有。"]],src:[12,39]},
+{g:"teco",n:"東元",en:"TECO",l:"上市 1504",c:"si",om:"p",cf:"h",f:[[S1,"電網 EPC、表後"],[S2,"台電龍潭 60 MW／80 MWh（與 Fluence 合作，NT$26 億）；採長庚電芯的表後案場。"],[S3,"Fluence 堆疊；長庚電芯。"],[S4,"部分。"]],src:[72,10,36]},
+{g:"shihlin",n:"士林電機",en:"Shihlin Electric",l:"上市 1503",c:"si",om:"p",cf:"h",f:[[S1,"表後工商業 EPC"],[S2,"表後訂單 80 MWh；2026 年目標由 300 MWh 上修到 500 MWh；單案規模朝 70–80 MW 發展。電網側透過泓德；持有阿波羅 8% 股權。"],[S3,"從設備供應轉向 EPC 加維運。"],[S4,"擴展中。"]],src:[74,76]},
+{g:"hdre",n:"泓德能源／星星電力",en:"HDRE",l:"6873",c:"si",om:"y",cf:"h",f:[[S1,"電網側、表後、虛擬電廠"],[S2,"電網側 60 MW；累計目標 360 MW；全家便利商店光儲充微電網。"],[S3,"TITAN EMS。"],[S4,"有。"]],src:[48,38]},
+{g:"taya",n:"大亞／智璞儲能／大蓄能源／志光能源",en:"Ta Ya",l:"上市 1609",c:"si",om:"y",cf:"h",f:[[S1,"E-dReg、光儲、表後"],[S2,"智璞龍井 100 MW E-dReg（NT$56 億）；大蓄 75 MW；志光 23.3 MW 光儲；2.5 MW 表後。"],[S3,"—"],[S4,"業主自營。"]],src:[77,78,79]},
+{g:"fortune",n:"華城電機",en:"Fortune Electric",l:"上市 1519",c:"si",om:"",cf:"h",f:[[S1,"併網工程、EPC"],[S2,"2 MW dReg0.25 案場。"],[S3,"工研院 EMS。"],[S4,"—"]],src:[42]},
+{g:"chem",n:"中興電工",en:"Chung-Hsin Electric",l:"上市 1513",c:"si",om:"",cf:"m",f:[[S1,"EPC、電網"],[S2,"電廠 EPC。"],[S3,"—"],[S4,"—"]],src:[]},
+{g:"allis",n:"亞力電機",en:"",l:"上市 1514",c:"si",om:"",cf:"m",f:[[S1,"電力 BOS"],[S2,"光儲案場。"],[S3,"—"],[S4,"—"]],src:[44]},
+{g:"tatung",n:"大同",en:"Tatung",l:"上市 2371",c:"si",om:"",cf:"h",f:[[S1,"示範案、電網側"],[S2,"前瞻示範案，1 MW／1.16 MWh。"],[S3,"—"],[S4,"—"]],src:[]},
+{g:"ure",n:"聯合再生",en:"URE",l:"上市 3576",c:"si",om:"",cf:"m",f:[[S1,"光儲、表後"],[S2,"4.2 MW 表後示範案。"],[S3,"—"],[S4,"—"]],src:[39]},
+{g:"shinfox",n:"森崴能源",en:"",l:"6806",c:"si",om:"",cf:"m",f:[[S1,"開發商、儲能整合"],[S2,"—"],[S3,"—"],[S4,"—"]],src:[]},
+{g:"dongdian",n:"東電綠能",en:"",l:"—",c:"si",om:"",cf:"h",f:[[S1,"表後 SI；E-dReg 交易者"],[S2,"鴻海聯盟成員。"],[S3,"鴻海電芯。"],[S4,"—"]],src:[14]},
+{g:"lijia",n:"利佳興業",en:"",l:"未上市",c:"si",om:"",cf:"h",f:[[S1,"與 Fluence 合作 AFC EPC；設備 OEM"],[S2,"鴻海聯盟成員。"],[S3,"Fluence。"],[S4,"—"]],src:[85,14]},
+{g:"billion",n:"晟瑞科技",en:"盛達集團",l:"盛達（3027）子公司",c:"si",om:"",cf:"h",f:[[S1,"客製系統"],[S2,"鴻海聯盟成員。"],[S3,"—"],[S4,"—"]],src:[14,29]},
+{g:"hanke",n:"翰可國際",en:"",l:"—",c:"si",om:"",cf:"h",cn:"2021 年資料",f:[[S1,"電網側"],[S2,"5 MW／10 MWh。"],[S3,"Tesla Megapack。"],[S4,"—"]],src:[80]},
+{g:"tcc",n:"台泥綠能",en:"",l:"台泥（1101）旗下",c:"si",om:"",cf:"h",cn:"2021 年資料",f:[[S1,"電網側"],[S2,"5 MW／5.12 MWh。"],[S3,"—"],[S4,"—"]],src:[80]},
+{g:"juheng",n:"聚恆科技",en:"",l:"—",c:"si",om:"",cf:"h",cn:"2021 年資料",f:[[S1,"電網側"],[S2,"2 MW／1.2 MWh。"],[S3,"—"],[S4,"—"]],src:[]},
+{g:"sps",n:"智電系統",en:"Smart Power System (SPS)",l:"—",c:"si",om:"y",cf:"h",f:[[S1,"整合商加 EMS"],[S2,"大型電網側案場、表後。"],[S3,"GridInsight EMS。"],[S4,"有。"]],src:[53]},
+{g:"tpe",n:"雲豹能源",en:"",l:"6869",c:"si",om:"",cf:"h",f:[[S1,"母公司、開發商"],[S2,"透過台普威執行。"],[S3,"—"],[S4,"—"]],src:[70]},
+{g:"ritdisplay",n:"錸寶",en:"",l:"8104",c:"si",om:"",cf:"h",f:[[S1,"案場業主"],[S2,"與台普威合作 60 MW。"],[S3,"—"],[S4,"—"]],src:[]},
+{g:"xiteer",n:"熙特爾",en:"",l:"—",c:"si",om:"",cf:"m",f:[[S1,"dReg 交易者、模組"],[S2,"2024 年曾是 dReg 前五大交易者。"],[S3,"—"],[S4,"—"]],src:[]}
+];
+
+const ROLES=[
+{n:"台達電",gs:["delta"],H:"✔",E:"✔",S:"✔",T:"✔",O:"✔"},
+{n:"台泥／能元／NHOA.TCC／能元超商",gs:["tcc"],H:"✔",E:"✔",S:"✔",T:"✔",O:"✔"},
+{n:"台普威／雲豹",gs:["tpe"],H:"",E:"✔",S:"✔",T:"✔",O:"✔"},
+{n:"盛達／盛齊／晟瑞",gs:["billion"],H:"✔",E:"✔",S:"✔",T:"✔",O:"✔"},
+{n:"泓德／星星電力",gs:["hdre"],H:"",E:"✔",S:"✔",T:"✔",O:"✔"},
+{n:"大亞／智璞／大蓄",gs:["taya"],H:"",E:"",S:"✔",T:"✔",O:"✔"},
+{n:"東元",gs:["teco"],H:"",E:"✔",S:"✔",T:"",O:"部分"},
+{n:"士林電機",gs:["shihlin"],H:"✔（BOS）",E:"",S:"✔",T:"",O:"擴展中"},
+{n:"睿騰／加百裕",gs:["keelgoal"],H:"✔",E:"✔",S:"部分",T:"",O:""},
+{n:"鴻海",gs:["foxconn"],H:"✔",E:"",S:"透過夥伴",T:"",O:""},
+{n:"東電綠能／利佳興業",gs:["dongdian","lijia"],H:"✔（利佳）",E:"",S:"✔",T:"✔（東電）",O:""},
+{n:"大同",gs:["tatung"],H:"✔",E:"✔",S:"✔",T:"✔",O:""},
+{n:"智電系統",gs:["sps"],H:"",E:"✔",S:"✔",T:"",O:"✔"},
+{n:"安瑟樂威／義電／南方電力",gs:["ancillary","enelx","nanfang"],H:"",E:"✔",S:"",T:"✔",O:""}
+];
+
+const SUB={cell:"電芯",pack:"模組／電池包",cab:"儲能櫃／PCS／系統產品"};
+const SUBNOTE={cell:"國產電芯是表後補助的入場券",pack:"部分廠商已轉向 BBU／UPS，並非電網級儲能",cab:"含供應併網設備的重電廠"};
+const ET={i:"對外銷售／授權",ii:"自家案場使用",iii:"聚合商／VPP"};
+const TABS={overview:"sec-overview",hardware:"sec-dir",ems:"sec-dir",si:"sec-dir",roles:"sec-roles",more:"sec-more",market:"sec-market",strategy:"sec-strategy"};
+const TCAT={hardware:"hw",ems:"ems",si:"si"},CTAB={hw:"hardware",ems:"ems",si:"si"};
+const DIR={
+ hardware:["硬體供應商","電芯、模組／電池包、儲能櫃與 PCS。技術上要綁的一端。"],
+ ems:["EMS 廠商","能源管理軟體，被 SI 選用。依商業模式分為對外銷售／授權、只用在自家案場、聚合商／VPP 三種。"],
+ si:["SI","兜案子、選硬體和 EMS、面對案場的系統整合商與 EPC；也包含自己當 SI 的開發商與業主。"]
+};
+const st={tab:"overview",q:"",cf:"all",sub:"all",et:"all",om:false,gs:null,role:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const srcLinks=a=>a.filter(i=>SRC[i]).map(i=>`<a href="${esc(SRC[i][1])}" target="_blank" rel="noopener">${esc(SRC[i][0])}</a>`).join("");
+const slot=p=>p.c==="hw"?SUB[p.s]:p.c==="ems"?"EMS":"SI";
+
+function chips(host,label,opts,cur,on){
+  host.innerHTML=(label?`<span class="gl">${label}</span>`:"")+opts.map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join("");
+  host.querySelectorAll(".chip").forEach(b=>b.onclick=()=>on(b.dataset.v));
+}
+function card(p){
+  const also=[...new Map(P.filter(o=>o.g===p.g&&o!==p&&slot(o)!==slot(p)).map(o=>[slot(o),o])).values()];
+  const types=p.t?p.t.map(t=>`<span class="pill t">${ET[t]}</span>`).join(""):"";
+  return `<article class="card ${p.cf}">
+  <div class="chead"><h4>${esc(p.n)}${p.en?`<small>${esc(p.en)}</small>`:""}</h4>
+  <div class="pills"><span class="pill ${p.cf}">${p.cf==="h"?"高信心":"中信心"}</span>${p.l&&p.l!=="—"?`<span class="pill">${esc(p.l)}</span>`:""}${types}${p.cn?`<span class="pill">${esc(p.cn)}</span>`:""}</div></div>
+  <div class="cols">${p.f.filter(x=>x[1]&&x[1]!=="—").map(x=>`<div><h5>${x[0]}</h5><p>${esc(x[1])}</p></div>`).join("")}</div>
+  ${also.length||p.src.length?`<div class="cfoot">${also.length?`<span class="also">同集團也列於${also.map(o=>`<button data-tab="${CTAB[o.c]}" data-g="${o.g}">${slot(o)}</button>`).join("")}</span>`:""}${p.src.length?`<span>來源${srcLinks(p.src)}</span>`:""}</div>`:""}
+  </article>`;
+}
+function renderDir(){
+  const cat=TCAT[st.tab];if(!cat)return;
+  $("#dir-title").textContent=DIR[st.tab][0];$("#dir-lede").textContent=DIR[st.tab][1];
+  chips($("#f-cf"),"信心",[["all","全部"],["h","高"],["m","中"]],st.cf,v=>{st.cf=v;renderDir()});
+  const ex=$("#f-extra");
+  if(cat==="hw")chips(ex,"子分類",[["all","全部"],...Object.entries(SUB)],st.sub,v=>{st.sub=v;renderDir()});
+  else if(cat==="ems")chips(ex,"類型",[["all","全部"],...Object.entries(ET)],st.et,v=>{st.et=v;renderDir()});
+  else chips(ex,"",[["1","只看有維運業務者"]],st.om?"1":"0",()=>{st.om=!st.om;renderDir()});
+  const q=st.q.trim().toLowerCase();
+  const rows=P.filter(p=>p.c===cat&&(st.cf==="all"||p.cf===st.cf)&&(cat!=="hw"||st.sub==="all"||p.s===st.sub)&&(cat!=="ems"||st.et==="all"||p.t.includes(st.et))&&(cat!=="si"||!st.om||p.om)&&(!st.gs||st.gs.includes(p.g))&&(!q||(p.n+p.en+p.l+p.f.map(x=>x[1]).join("")).toLowerCase().includes(q)));
+  const total=P.filter(p=>p.c===cat).length;
+  $("#status").innerHTML=`<span>顯示 ${rows.length}／${total} 筆</span>`+(st.gs?`<button class="clear" id="clr-g">只看同集團條目 ✕</button>`:"");
+  if(st.gs)$("#clr-g").onclick=()=>{st.gs=null;renderDir()};
+  let html="";
+  if(!rows.length)html=`<div class="empty">沒有符合條件的公司。請放寬篩選或清除搜尋字詞。</div>`;
+  else if(cat==="hw")html=Object.keys(SUB).map(s=>{const r=rows.filter(p=>p.s===s);return r.length?`<div class="subh"><h3>${SUB[s]}</h3><span>${r.length} 家 · ${SUBNOTE[s]}</span></div><div class="list">${r.map(card).join("")}</div>`:""}).join("");
+  else html=`<div class="list">${rows.map(card).join("")}</div>`;
+  $("#dir-list").innerHTML=html;
+  $("#dir-list").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>go(b.dataset.tab,[b.dataset.g]));
+}
+function renderRoles(){
+  const cols=[["H","硬體","hw"],["E","EMS","ems"],["S","SI","si"],["T","合格交易者"],["O","維運"]];
+  chips($("#f-role"),"只看具備此角色者",[["","全部"],...cols.map(c=>[c[0],c[1]])],st.role||"",v=>{st.role=v||null;renderRoles()});
+  $("#roles-body").innerHTML=ROLES.filter(r=>!st.role||r[st.role]).map(r=>`<tr><td>${esc(r.n)}</td>${cols.map(([k,,cat])=>{
+    const v=r[k];if(!v)return `<td class="c"></td>`;
+    const inner=v==="✔"?`<span class="yes">✔</span>`:(v.startsWith("✔")?`<span class="yes">✔</span><span class="part">${esc(v.slice(1))}</span>`:`<span class="part">${esc(v)}</span>`);
+    const n=cat?P.filter(p=>p.c===cat&&r.gs.includes(p.g)).length:0;
+    return `<td class="c">${n?`<button class="lnk" data-tab="${CTAB[cat]}" data-gs="${r.gs.join(",")}" title="查看條目">${inner}<span class="cnt">${n} 筆條目</span></button>`:inner}</td>`}).join("")}</tr>`).join("");
+  $("#roles-body").querySelectorAll(".lnk").forEach(b=>b.onclick=()=>go(b.dataset.tab,b.dataset.gs.split(",")));
+}
+function renderTiles(){
+  const n=f=>P.filter(f).length,u=new Set(P.map(p=>p.g)).size;
+  const t=[["hardware",n(p=>p.c==="hw"),"硬體供應商",`電芯 ${n(p=>p.s==="cell")} · 模組 ${n(p=>p.s==="pack")} · 儲能櫃 ${n(p=>p.s==="cab")}`],["ems",n(p=>p.c==="ems"),"EMS 廠商","含聚合商與 VPP 平台"],["si",n(p=>p.c==="si"),"SI","含 EPC 與自營業主"],["roles",u,"不重複公司／集團",`其中 ${ROLES.length} 組橫跨多重角色`]];
+  $("#tiles").innerHTML=t.map(x=>`<button class="tile" data-go="${x[0]}"><div class="num">${x[1]}</div><div class="lab">${x[2]}</div><div class="sm">${x[3]}</div></button>`).join("")+`<div class="tile"><div class="num">${n(p=>p.cf==="h")}<span style="font-size:15px;color:var(--muted);font-weight:500"> 高 </span>${n(p=>p.cf==="m")}<span style="font-size:15px;color:var(--muted);font-weight:500"> 中</span></div><div class="lab">信心分布</div><div class="sm">以條目計，同公司跨類別各算一筆</div></div>`;
+  document.querySelectorAll("[data-n]").forEach(e=>e.textContent=n(p=>p.c===e.dataset.n));
+}
+function show(){
+  const h=location.hash.slice(1);st.tab=TABS[h]?h:"overview";
+  const sec=TABS[st.tab];
+  document.querySelectorAll("section.tab").forEach(s=>s.hidden=s.id!==sec);
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.tab===st.tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(TCAT[st.tab])renderDir();
+}
+function go(tab,gs){
+  st.gs=gs||null;st.q="";$("#q").value="";st.cf="all";st.sub="all";st.et="all";st.om=false;
+  if(location.hash==="#"+tab)show();else location.hash=tab;
+  window.scrollTo({top:$("nav.tabs").offsetTop,behavior:"auto"});
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.addEventListener("click",e=>{const b=e.target.closest("#tiles [data-go]");if(b)go(b.dataset.go)});
+document.querySelectorAll("nav.tabs a").forEach(a=>a.addEventListener("click",()=>{st.gs=null}));
+$("#q").addEventListener("input",e=>{st.q=e.target.value;renderDir()});
+document.querySelectorAll("[data-src]").forEach(e=>{e.className="srcs";e.innerHTML=srcLinks(e.dataset.src.split(",").map(Number))});
+window.addEventListener("hashchange",show);
+renderTiles();renderRoles();show();
+</script>
+</body>
+</html>
